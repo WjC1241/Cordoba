@@ -1,0 +1,241 @@
+%Para correr la bibliografía en: Opciones > Configurar Texmaker > Órdenes > Bib(la)tex 
+% Escribir: bibtex %.aux
+% en lugar de: biber % (para le tesis)
+
+%  Add 'showpacs' option to make PACS codes appear
+%\documentclass[aps,prl,twocolumn,showpacs,superscriptaddress,groupedaddress]{revtex4-2}  % for review and submission
+%\documentclass[aps,preprint,showpacs,superscriptaddress,groupedaddress]{revtex4-2}  % for double-spaced preprint
+\documentclass[aps,twocolumn,showpacs,superscriptaddress]{revtex4-2}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+
+\usepackage{graphicx}  % needed for figures
+\usepackage{dcolumn}   % needed for some tables
+\usepackage{bm}        % for math
+\usepackage{amssymb}   % for math
+\usepackage{amsmath}
+\usepackage{amsfonts}
+%\usepackage{multicol}
+%\usepackage{biblatex}
+
+% avoids incorrect hyphenation, added Nov/08 by SSR
+\hyphenation{ALPGEN}
+\hyphenation{EVTGEN}
+\hyphenation{PYTHIA}
+
+\begin{document}
+
+% the following line is for submission, including submission to the arXiv!!
+%\hspace{5.2in} \mbox{Fermilab-Pub-04/xxx-E}
+
+\title{Universidad Nacional de Córdoba\\
+Redes Neuronales 2021\\
+Reporte Práctico 1}
+
+\author{William Castillo}
+\email{william.castillo@epn.edu.ec}
+%\affiliation{Escuela Politécnica Eplicachima-Calicuchima Portete y la Octava}
+%\author{Hornado}
+%\email{Agrio@example.com}
+%\affiliation{EPN}
+%\author{Me}
+%\email{mamemimomu@example.com}
+%\affiliation{Física y esas cosas}
+
+\date{November 5, 2021}
+
+
+\begin{abstract}
+Este documento tiene como finalidad presentar los resultados del análisis del modelo Integrate-and-Fire, de Louis Lapicque, para la evolución temporal del potencial de la membrana que separa el interior y el exterior de una neurona genérica.
+\end{abstract}
+
+\pacs{}
+\maketitle
+
+\section{\label{Intro}Introduction}
+
+
+Las neuronas son células que poseen la habilidad de propagar señales eléctricas rápidamente a lo largo de grandes distancias. 
+Estas células representan y transmiten información mediante secuencias de pulsos con diferentes frecuencias \cite{Izhikevich2005}. 
+Este peculiar comportamiento es producto de la capacidad de las neuronas de generar pulsos eléctricos denominados potenciales de acción (o simplemente pulsos) que viajan a lo largo de las fibras nerviosas \cite{Dayan2003}. 
+
+Una neurona típica no se estimula a sí mismas, esta recibe estímulos de aproximadamente $10,000$ neuronas \cite{Izhikevich2005}. 
+Si la suma de todos estos estímulos de entrada es menor a cierto valor umbral, la neurona permanece inactiva; pero cuando la sumatoria resultante es mayor a dicho valor umbral, la neurona produce corrientes eléctricas que cambian el potencial de la membrana de la neurona, es decir, produce una diferencia de potencial eléctrico entre el interior de la neurona y el medio extracelular que rodea a la célula. 
+Bajo ciertas condiciones, el potencial dentro de la membrana es aproximadamente de $-70mV$ en relación con el medio extracelular circundante (que convencionalmente se define a $0mV$), y la célula se considera polarizada \cite{Izhikevich2005}.
+
+Matemáticamente la dinámica neuronal puede ser descrita como una sumatoria de procesos (también llamado "proceso de integración") combinado con un mecanismo que activa potenciales de acción por encima de un determinado voltaje, de ahí el nombre \emph{'Integrate-and-Fire'} \cite{Hertz1994}. 
+El modelo objeto de este estudio, descrito por Louis Lapicque en 1907 \cite{Brunel2007}, consta de: 
+\begin{enumerate}
+\item una ecuación diferencial que describe la evolución del potencial en la membrana de la neurona y\\
+\item un valor umbral que dispara los picos.
+\end{enumerate}
+
+Según las leyes elementales de la teoría de la electricidad \cite{Gerstner2017}, el potencial de la membrana $V_m(t)$ ante un pulso de corriente $I_e(t)$ actúa como un condensador de capacidad. 
+Debido a que el aislante no es perfecto, la carga (después de cierto tiempo) se filtrará lentamente a través de la membrana celular. 
+Por lo tanto, esta membrana se puede caracterizar por una resistencia $R_m$ y la representación matemática de este proceso es \cite{Brunel2007}:
+
+\begin{equation}
+\dfrac{dV_m(t)}{dt}=\frac{1}{\tau_m}\left[ E_L - V_m(t) + R_mI_e(t) \right]\ ,
+\label{ecPrincial}
+\end{equation}
+donde $\tau_m$ es el tiempo característico de la membrana y $E_L$ es el potencial de reposo.
+
+A continuación, se analiza la dinámica de este modelo. Primero sin activar el mecanismo de disparo y en una segunda parte con este mecanismo activado.
+
+
+\section{\label{Part1} Primera Parte}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=0.48\textwidth]{part1puntocrit.png}
+\caption{Dinámica a largo plazo del modelo Integrate and Fire de Louis Lapicque. Las flechas de color amarillo describen la dirección y la intensidad con la que se acerca (o se aleja) el modelo al punto fijo ($V_m^*=-45mV$).}
+\label{figPuntoSilla}
+\end{figure}
+
+La dinámica a largo plazo ($t \rightarrow \infty$) de la ecuación (\ref{ecPrincial}) se determina cuando el voltaje permanece constante. En otras palabras, igualando el lado derecho de la ecuación (\ref{ecPrincial}) a cero,
+\begin{equation}
+f \left( V_m,t \right) = \frac{1}{\tau_m}\left[ E_L - V_m(t) + R_mI_e(t) \right]=0\ .
+\label{ecLadoDerechoPrincip}
+\end{equation}
+De la expresión anterior, despejando el termino de voltaje, $V_m(t)$, tenemos que el punto fijo es:
+
+\begin{equation}
+V_m^* = 
+\begin{cases}
+E_L\ ,\ \ \ \ \ \ \ \ \ \ \ \ \ \ \text{ si } I_e(t) = 0\\
+E_L + 2*R_m \ ,\ \ \text{ si } I_e(t) = 2 nA
+\end{cases}
+\label{ecPuntosFijos}
+\end{equation}
+
+%Derivando la ecuación (\ref{ecLadoDerechoPrincip}) y evaluando en cada punto fijo (Ec. \ref{ecPuntosFijos}), se establece como la dinámica del modelo alcanza estos valores. Con lo cual, si se considera que $\tau_m = 10ms$, $E_L=-65mV$, $R_m=10M\Omega$, $I_e=2mA$:
+%\begin{equation}
+%f '\left( V_m^*,t \right) = 
+%\begin{cases}
+%0\ ,\ \ \ \ \ \ \ \text{ si } I_e(t) = 0\\
+%0 \ ,\ \ \ \ \ \ \ \text{ si } I_e(t) = 2 nA\ ,
+%\end{cases}
+%\end{equation}
+%estos puntos se comportan como atractores. 
+%En otras palabras, cualquier punto inicial, ya sea a la izquieda o derecha de este valor, a lo largo de la dinámica del modelo terminará convergiendo en estos puntos fijos.  
+La figura \ref{figPuntoSilla} representa esta dinámica para el caso en el cual $I_e = 2nA$. En esta figura se aprecia como la derivada de esta función alrededor del punto fijo es negativa. Debido a lo cual, estos puntos se comportan como atractores. 
+En otras palabras, cualquier punto inicial (ya sea que se encuentre a la izquieda o derecha de estos valores)  terminará convergiendo en estos puntos fijos cuando $t \rightarrow \infty$. 
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=0.48\textwidth]{Figure_4.png}
+\caption{Potencial de la membrana (Ec. \ref{ecPrincial}) sin el mecanismo de disparo activado. En esta figura se utilizó el método de Runge Kutta de cuarto orden ($RK4$) para la aproximación numérica.}
+\label{figPrimeraParte}
+\end{figure}
+
+Si en la ecuación diferencial (\ref{ecPrincial}) se considera que la corriente externa es constante ($I_e(t) = I$), su solución analítica tiene la siguiente forma: 
+\begin{eqnarray*}
+\dfrac{dV_m(t)}{dt} &=& \frac{1}{\tau_m}\left[ E_L - V_m(t) + R_mI \right]\\
+\dfrac{d V_m(t)}{E_L - V_m(t)+ R_mI} &=& \dfrac{dt}{\tau_m}\\
+\int{ \dfrac{-d\left( E_L - V_m(t) + R_mI \right) }{E_L - V_m(t)+ R_mI} } &=& \int{ \dfrac{dt}{\tau_m} }\\
+\ln{ \left[ E_L - V_m(t) + R_mI \right] } &=& -\dfrac{t}{\tau_m} + C\\
+V_m(t) &=&  E_L + R_mI - V_0 e^{\frac{-t}{\tau_m}}
+\end{eqnarray*}
+De la expresión anterior, si como condición inicial tenemos que $V(0) = E_L$, el voltaje de la membrana neuronal en cualquier instante tiene la siguiente forma:
+\begin{equation}
+V_m(t) =  E_L + R_mI \left[1 - e^{\frac{-t}{\tau_m}} \right] \ .
+\label{ecSolExacta}
+\end{equation}
+Tanto la solución exacta (Ec. \ref{ecSolExacta}), como la aproximación numérica del potencial en la membrana de la neurona (Ec. \ref{ecPrincial}) se representan en la figura \ref{figPrimeraParte}. 
+En esta, se aprecia como ambas representaciones se acercan a el punto fijo ($V_m^*=-45mV$) en ausencia del mecanismo de disparo.
+
+\section{Segunda parte\label{SegundaParte}}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=0.48\textwidth]{part2_1.png}
+\caption{Representación gráfica del potencial de la membrana con el mecanismo de disparo activado.}
+\label{figSegDisparo}
+\end{figure} 
+
+La figura \ref{figSegDisparo} presenta el comportamiento del modelo Integrate and Fire con el mecanismo de disparo activado. 
+Este comportamiento se obtiene al establecer en el algoritmo integrador la condición de qué, cuando la evolución de la igualdad (\ref{ecPrincial}) alcanza el valor umbral (para este informe $V_{um} = -50mV$), el potencial en la membrana vuelve al valor de reposo $E_L$. 
+
+El periodo de disparo se calcula al determinar el promedio de la diferencia temporal entre picos consecutivos en el algoritmo integrador (representado en la figura \ref{figSegDisparo}). 
+Y dado que la frecuencia es el inverso del periodo ($f_d = 1/T$) se tiene, de forma numérica, una frecuencia de disparo de $71,94Hz$. 
+
+Por otro lado, si se evalúa la ecuación (\ref{ecSolExacta}) en el valor umbral se puede determinar, de forma analítica, el periodo, 
+\begin{eqnarray*}
+V_{um}(T) &=&  E_L + R_mI \left[1 - e^{\frac{-T}{\tau_m}} \right]\\
+1 - \dfrac{V_{um}-E_L}{RmI} &=& e^{-T/\tau_m}\\
+-\dfrac{T}{\tau _ m} &=& \ln{ \left[ \dfrac{R_mI + E_L - V_{um}}{R_mI} \right] }\\
+T &=& \tau_m \ln{ 
+\left[ \dfrac{R_mI}{R_mI + E_L - V_{um}} \right]\ ,
+}
+\end{eqnarray*}
+o más específicamente la frecuencia de disparo:
+\begin{equation}
+f_d = \dfrac{1}{\tau_m \ln{ 
+\left[ \frac{R_mI}{R_mI + E_L - V_{um}} \right]}}\ .
+\label{ecFrecDisparo}
+\end{equation}
+Con lo cual, evaluando la función (\ref{ecFrecDisparo}) con $I = 2nA$ (el valor de la corriente en la figura \ref{figSegDisparo}) se tiene analíticamente que la frecuencia para este valor es de $72.13 Hz$. 
+
+La figura \ref{figFreq} muestra la relación entre la frecuencia de disparo y la corriente en la membrana de la neurona. 
+Tanto para el caso analítico (descrito por la igualdad (\ref{ecFrecDisparo})) como el caso de la aproximación numérica (realizado con RK4) se obtiene un valor crítico de la frecuencia con la corriente igual a $1.5nA$. 
+Esto se debe a que, con corrientes inferiores a este valor nunca se alcanza el voltaje umbral que activa el mecanismo de disparo. 
+Es decir, el periodo para estas corrientes es infinito. 
+Con lo cual, en la figura \ref{figFreq} la frecuencia es cero para corrientes menones a $1.5nA$.
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=0.48\textwidth]{part2_freq2.png}
+\caption{Frecuencia de disparo en función de la corriente en la membrana neuronal.}
+\label{figFreq}
+\end{figure}
+
+Al variar el valor de sus parámetros, el modelo Integrate and Fire puede representar diferentes tipos de pulsos. 
+En particular, con la corriente externa que varía en el tiempo de la siguiente forma: 
+\begin{equation}
+I_e(t) = I_0 \cos \left( t/30 \right), 
+\label{ecIeCos}
+\end{equation}
+con $I_0 = 2.5nA$, se produce la evolución del voltaje en la membrana representada en la figura \ref{figIeCos}.
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=0.48\textwidth]{part2_g.png}
+\caption{Potencial de la membrana neuronal con una corriente que varía con el tiempo según la igualdad (\ref{ecIeCos}).} 
+\label{figIeCos}
+\end{figure}
+En esta figura se aprecian pulsos con formas más complejas que los pulsos presentados en la figura \ref{figSegDisparo}. 
+En este potencial cada cuatro picos, que se producen debido al mecanismo de disparo, existen intervalos donde el voltaje oscila de forma continua y suave. Estableciendo una marcada forma periódica que, posiblemente, representa una forma particular de comunicación entre neuronas.  
+
+Cabe aclarar que este modelo tiene sus límites. Si la corriente externa depende del tiempo de una manera más compleja:
+\begin{multline}
+I_e(t) = 0.35 \left[ \cos(t/3) + \sin(t/5) +\cos(t/7) \right. \\
+\left.  + \sin(t/11) + \cos(t/13) \right]^2
+\label{ecIe0.35}
+\end{multline}
+se obtiene un voltaje que se representa en la figura \ref{figIeIe0.35}. 
+Con esta corriente (Ec. \ref{ecIe0.35}) el voltaje presenta picos debido al mecanismo de disparo. 
+Pero estos picos no tienen la forma regular que generalmente tienen cuando las neuronas se comunican. 
+En consecuencia, con esta corriente la ecuación diferencial (\ref{ecPrincial}) del modelo Integrate and Fire no representa -en absoluto- los picos de voltaje de una membrana neuronal.
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=0.48\textwidth]{part2_i2.png}
+\caption{Potencial de la membrana según el mecanismo de Louis Lapicque. En este gráfica la forma oscilante de la corriente impide que el mecanismo de disparo se active.}
+\label{figIeIe0.35}
+\end{figure}
+
+\section{Conclusión}
+
+En este informe se analizó el método Integrate and Fire, de Louis Lapicque, que describe el comportamiento de una neurona ante estímulos eléctricos. 
+Este modelo, de relativa simplicidad, tiene un coste computacional bajo. 
+Característica que es uno de sus puntos fuertes en comparación con otros modelos. 
+También, presenta una gran versatilidad para representar diferentes tipos de pulsos producto de características especiales de cada neurona. 
+Por otro lado, es evidente que este método tiene sus límites y queda claro la gran dependencia que tiene la evolución del voltaje en la membrana con la forma funcional de la corriente externa.
+
+%\nocite{*}
+\bibliography{/home/warmijo/Documents/Bibliog/NeuralNetworks}
+%\bibliography{Interoccurrence_times.bib}
+
+\end{document}
+%
+% ****** End of file template.aps ******

@@ -1,0 +1,191 @@
+%Para correr la bibliografía en: Opciones > Configurar Texmaker > Órdenes > Bib(la)tex 
+% Escribir: bibtex %.aux
+% en lugar de: biber % (para le tesis)
+
+%  Add 'showpacs' option to make PACS codes appear
+\documentclass[aps,prl,twocolumn,showpacs,superscriptaddress,groupedaddress]{revtex4-2}  % for review and submission
+%\documentclass[aps,preprint,showpacs,superscriptaddress,groupedaddress]{revtex4-2}  % for double-spaced preprint
+%\documentclass[aps,twocolumn,showpacs,superscriptaddress]{revtex4-2}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+
+\usepackage{graphicx}  % needed for figures
+\usepackage{dcolumn}   % needed for some tables
+\usepackage{bm}        % for math
+\usepackage{amssymb}   % for math
+\usepackage{amsmath}
+\usepackage{amsfonts}
+%\usepackage{multicol}
+%\usepackage{biblatex}
+\usepackage{enumitem}
+
+% avoids incorrect hyphenation, added Nov/08 by SSR
+\hyphenation{ALPGEN}
+\hyphenation{EVTGEN}
+\hyphenation{PYTHIA}
+
+\begin{document}
+
+% the following line is for submission, including submission to the arXiv!!
+%\hspace{5.2in} \mbox{Fermilab-Pub-04/xxx-E}
+
+\title{Universidad Nacional de Córdoba\\
+Redes Neuronales 2021\\
+Reporte Práctico 2}
+
+\author{William Castillo}
+\email{william.castillo@epn.edu.ec}
+%\affiliation{Escuela Politécnica Eplicachima-Calicuchima Portete y la Octava}
+%\author{Hornado}
+%\email{Agrio@example.com}
+%\affiliation{EPN}
+%\author{Me}
+%\email{mamemimomu@example.com}
+%\affiliation{Física y esas cosas}
+
+\date{\today}
+
+
+\begin{abstract}
+Este reporte tiene como finalidad reproducir los picos de potencial que se describen en el trabajo de Eugene M. Izhikevich de 2003 denominado Simple Model of Spiking Neurons. En este paper el autor, en un alarde de simplicidad, genera una gran variedad de pulsos  conocidos con solo variar cuatro parámetros en dos ecuaciones diferenciales ordinarias.  
+\end{abstract}
+
+\pacs{}
+\maketitle
+
+
+\section{\label{Intro}Introducción}
+
+En base a experimentos y a simulaciones, hoy se conoce que las neuronas se comunican a través de pulsos de potencial eléctrico \cite{Dayan2003}. 
+La forma y la frecuencia de estos pulsos caracteriza el tipo de neurona y la función que esta tiene. 
+Por ejemplo, algunos pulsos producen que otras neuronas también generen pulsos (excitatorios) y, al contrario, también existen pulsos que inhiben la acción de otras neuronas (inhibitorias) \cite{Brunel2007}. 
+Cada instante este tipo de procesos ocurren de forma simultánea millones de veces.
+Un modelo capaz de reproducir computacionalmente este fenómeno debe ser 1) numéricamente simple, pero 2) capaz de producir ricos patrones de disparo exhibidos por las neuronas que interactúan durante un determinado proceso.
+
+El modelo Integrate-and-Fire \cite{Gerstner2017}, a pesar de hacer grandes suposiciones y ser (en algunos casos) poco realista, tiene un coste computacional bajo.
+En uno de sus trabajos del año 2003 Euhene M. Izhikevich \cite{Izhikevich2003} empleando las fortalezas de este proceso, presenta un modelo que es biológicamente plausible con el comportamiento de los picos de varios tipos de neuronas.
+Este modelo se describe mediante dos ecuaciones diferenciales ordinarias que dependen de cuatro parámetros \cite{Ermentrout1986, Hoppensteadt1997, Izhikevich2005}, 
+\begin{eqnarray}
+v' &=& 0.04v^2 + 5v + 140 - u + I \label{ecVprima}\\
+u' &=& a \left( bv - u \right) \ , \label{ecUprima}
+\end{eqnarray}
+y el mecanismo de disparo: 
+\begin{equation}
+\text{sí } v = 30mV,\text{ entonces }
+\begin{cases}
+v \leftarrow c \\
+u \leftarrow u + d\ .
+\end{cases}
+\label{ecDisparoCond}
+\end{equation}
+
+En el modelo la variable $v$ representa el potencial en la membrana de la neurona y $u$ representa una variable de recuperación de la membrana que proveé retroalimentación negativa a $v$ \cite{Izhikevich2005}. 
+Además, después de que el voltaje alcance su ápice ($30 mV$), el voltaje de la membrana y la variable de recuperación se restablecen de acuerdo con la igualdad  (\ref{ecDisparoCond}). Las corrientes sinápticas se representan a través de la variable $I$.
+
+En este modelo Integrate-and-Fire, compuesto por dos ecuaciones diferenciales, cada parámetro caracteriza los pulsos de voltaje de una determinada forma (Fig. \ref{figExplPara}). Así pues: 
+\begin{itemize}
+\item[•] El parámetro $a$ describe la escala de tiempo de la variable de recuperación $u$. Valores pequeños resultan en una recuperación más lenta. \\
+\item[•] El parámetro $b$ describe la sensibilidad de la variable $u$ a las fluctuaciones el potencial de la membrana $v$. 
+Mayores valores de $v$ y $u$ resultan en mayores oscilaciones de sub umbral y dinámicas de picos con valores más bajos. \\
+\item[•] El parámetro $c$ describe el valor de restablecimiento después del pico del potencial en la membrana. \\
+\item[•] El parámetro $d$ describe el restablecimiento después del pico de la variable de recuperación.
+\end{itemize}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=0.37\textwidth]{voltag_abcd.jpg} 
+\caption{Influencia de los parámetros $a$, $b$, $c$ y $d$ en la evolución del voltaje en la membrana neuronal \cite{Izhikevich2003}.}
+\label{figExplPara}
+\end{figure}
+
+Al variar el valor de estos parámetros se tiene como resultado varios patrones de disparo, incluidos los exhibidos por neuronas neocorticales y neuronas talámicas \cite{Gibson1999, Connors1990}.
+
+\section{Diferentes tipos de Potencial}
+
+\begin{figure*}[hbtp]
+\centering
+\includegraphics[width=0.98\textwidth]{Figmain1.png}
+\includegraphics[width=0.98\textwidth]{Figmain2.png}
+\caption{Representación de diferentes tipos de neuronas en base a diferentes valores de los parámetros $a$, $b$, $c$ y $d$. RS, IB y CH son neuronas excitadoras corticales mientras que FS y LTS son neuronas inhibitorias corticales. El potencial de reposo en el modelo está entre $-70$ y  $-60 mV$. La resolución temporal es $0.1 ms$.}
+\label{figPrincipal}
+\end{figure*}
+
+El modelo descrito por las igualdades (\ref{ecVprima}) y (\ref{ecUprima}) se integra con un algoritmo Runge Kutta de cuarto nivel con paso adaptativo. 
+Este algoritmo fue modificado para que se cumpla la condición de disparo que se establece en la igualdad (\ref{ecDisparoCond}). 
+También, igualando las ecuaciones que describen este modelo a cero se determinan sus condiciones iniciales. 
+Con lo cual, fijando el valor de la corriente (generalmente cero) se tiene una ecuación lineal para el valor inicial de la variable de recuperación $u$:
+\begin{equation*}
+u_0 = bv_0 \ ,
+\end{equation*}
+y una ecuación cuadrática para el voltaje inicial, $v$. Al resolver esta igualdad de segundo grado se tiene: 
+\begin{equation*}
+v_0 = \frac{25}{2}\left[ (b- 5) \pm 1/5\sqrt{25(b-5)^2 - 4(140 + I)} \right]\ .
+\end{equation*}
+
+En la figura \ref{figPrincipal} se reproduce detalladamente el comportamiento de las neuronas biológicas. 
+Presenta diferentes tipos de picos de potencial que caracterizan cada neuronas. 
+Los diferentes valores de los parámetros  $a$, $b$, $c$ y $d$, para cada una de los 8 tipos de pulsos se prentensan en el cuadro \ref{tabParametros}. 
+\begin{table}[h]
+\centering
+\caption{Valor de los parámetros que definen el comportamiento de los pulsos de potencial en las membranas neuronales \cite{Izhikevich2003}.}
+\begin{tabular}{c|c|c|c|c|c|c}
+\textbf{N°} & \textbf{Tipo Nueurona} & \textbf{a} & \textbf{b} & \textbf{c} & \textbf{d} & $\Delta I [nA]$\\ 
+\hline 
+1 & RS & $0.02$ & $0.2$ & $-65$ & $8$ & $10$ \\ 
+\hline 
+2 & IB & $0.02$ & $0.2$ & $-55$ & $4$ & $10$ \\ 
+\hline 
+3 & CH & $0.02$ & $0.2$ & $-50$ & $2$ & $10$ \\ 
+\hline 
+4 & FS & $0.1$ & $0.2$ & $-65$ & $2$  & $10$ \\ 
+\hline 
+5 & TC 1 & $0.02$ & $0.25$ & $-64$ & $0.05$ & $1.5$ \\ 
+\hline 
+6 & TC 2 & $0.02$ & $0.25$ & $-64$ & $0.05$ & $15$ \\ 
+\hline 
+7 & RZ & $0.1$ & $0.26$ & $-65$ & $-2$ & $0.2$ y $0.1$\\ 
+\hline 
+8 & LTZ & $0.02$ & $0.25$ & $-65$ & $2$ & $10$ \\ 
+\end{tabular} 
+\label{tabParametros}
+\end{table}
+En esta figura se observa picos, disparos, patrones de disparo mixtos, ráfagas post-inhibitorias, picos continuos con adaptación de frecuencia, variabilidad en los umbrales de los picos, biestabilidad de estados de reposo, etc. 
+
+De la misma forma, la intensidad de corriente sináptica que dispara el voltaje en la membrana neuronal se representa en la figura \ref{figPrincipal}. 
+En todos los casos se aprecia la influencia que esta tiene en la evolución de modelo (Ec. \ref{ecVprima} y \ref{ecUprima}). 
+El cambio en el valor de la corriente ($\Delta I$, representado en el cuadro \ref{tabParametros}) se determinó consultando en la página del autor del paper original (www.izhikevich.com). 
+
+\section{Red de neuronas de espigas acopladas}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=0.48\textwidth]{multineurona.png} 
+\caption{Influencia de los parámetros en la evolución del voltaje en la membrana neuronal \cite{Izhikevich2003}.}
+\label{figMultiNeuro}
+\end{figure}
+
+En la figura \ref{figMultiNeuro} se presenta una simulación de una red de 1000 neuronas conectadas al azar en tiempo real. 
+Haciendo referencia a la corteza de mamíferos, la proporción de neuronas excitatorias a las neuronas inhibitorias es de 4 a 1 \cite{Connors1990}. 
+En esta simulación se usan células RS para modelar todas las neuronas excitadoras y las células FS para modelar todas las neuronas inhibitorias. 
+
+Como establece el autor, para que las diferentes neuronas tengan una dinámica diferente, se asigna a cada neurona, $i$, excitadora $(a_i, b_i) = (0.02, 0.2)$ y $(c_i, d_i) = (-65, 8) + (15, -6)r_i^2$, con $r_i$ una variable aleatoria uniformemente distribuida en el intervalo $[0.1]$. De manera similar, para cada célula inhibitoria se tiene $(a_i, b_i) = (0.02, 0.25) + (0.08, -0.05)r_i$ y $(c_i, d_i) = (-65, 2)$.
+
+En la figura \ref{figMultiNeuro} las líneas verticales que se dibujan con cada punto indican que hay episodios ocasionales de disparos sincronizados. 
+A pesar de que la red está conectada al azar, las neuronas se auto organizan y presentan un comportamiento colectivo sincronizado con los picos de voltaje de cada neurona. 
+
+\section{Conclusión}
+
+En este reporte se reprodujo los resultados más representativos (Fig. \ref{figPrincipal} y \ref{figMultiNeuro}) del modelo presentado por Eugene M. Izhikevich en 2003. 
+Este modelo que consta de solo dos ecuaciones, y solo tiene un término no lineal, puede reproducir muchísimos tipos de comportamientos neuronales con solo variar el valor de sus parámetros. 
+También, tiene la capacidad de construir redes de neuronas capaces de exhibir dinámicas colectivas y ritmos similares a las de la corteza de mamíferos. 
+Razones por las que, y en concordancia con el autor del paper, este simple pero efectivo modelo
+"\emph{ya no existe una contradicción entre la plausibilidad biológica y la eficiencia computacional en los modelos de redes neuronales}". 
+
+
+\bibliography{/home/warmijo/Documents/Bibliog/NeuralNetworks}
+%\bibliography{Interoccurrence_times.bib}
+
+\end{document}
+%
+% ****** End of file template.aps ******
