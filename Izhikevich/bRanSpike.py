@@ -1,3 +1,5 @@
+import matplotlib
+matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
 import numpy as np
 import rk4 as rk
@@ -14,7 +16,7 @@ def Read_Two_Column_File(file_name):
 
     return x, y
 
-x, y = Read_Two_Column_File('Spikes1000.dat') 
+x, y = Read_Two_Column_File("Izhikevich/Spikes1000.dat") 
 
 
 def intSpike(m, f, x0, a, b, k, p, u, c, d):
